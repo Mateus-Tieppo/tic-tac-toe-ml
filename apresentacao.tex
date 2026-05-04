@@ -1,8 +1,6 @@
 \documentclass[aspectratio=169,12pt]{beamer}
 
-% ── Tema e cores ─────────────────────────────────────────────
 \usetheme{Madrid}
-\usecolortheme{default}
 
 \definecolor{azulpucrs}{RGB}{0,51,102}
 \definecolor{azulclaro}{RGB}{0,102,178}
@@ -16,22 +14,19 @@
 \setbeamercolor{palette tertiary}{bg=azulpucrs, fg=white}
 \setbeamercolor{palette quaternary}{bg=azulpucrs, fg=white}
 \setbeamercolor{structure}{fg=azulpucrs}
-\setbeamercolor{section in toc}{fg=azulpucrs}
 \setbeamercolor{frametitle}{bg=azulpucrs, fg=white}
 \setbeamercolor{title}{fg=white}
 \setbeamercolor{block title}{bg=azulclaro, fg=white}
 \setbeamercolor{block body}{bg=cinzaclaro, fg=black}
 \setbeamercolor{block title alerted}{bg=vermelho, fg=white}
-\setbeamercolor{block body alerted}{bg=red!5, fg=black}
+\setbeamercolor{block body alerted}{bg=red!8, fg=black}
 \setbeamercolor{block title example}{bg=verde, fg=white}
-\setbeamercolor{block body example}{bg=green!5, fg=black}
+\setbeamercolor{block body example}{bg=green!8, fg=black}
 
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 \setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
 
-% ── Pacotes ──────────────────────────────────────────────────
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
@@ -40,94 +35,90 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{amsmath}
-\usepackage{tikz}
-\usepackage{fontawesome5}
 \usepackage{multirow}
-\usepackage{colortbl}
 
-% ── Comandos auxiliares ───────────────────────────────────────
 \newcommand{\classe}[1]{\texttt{\textbf{#1}}}
 \newcommand{\destaque}[1]{\textcolor{azulclaro}{\textbf{#1}}}
 \newcommand{\bom}[1]{\textcolor{verde}{\textbf{#1}}}
 \newcommand{\ruim}[1]{\textcolor{vermelho}{\textbf{#1}}}
+\newcommand{\aviso}[1]{\textcolor{laranja}{\textbf{#1}}}
 
-% ── Metadados ─────────────────────────────────────────────────
-\title[T1 – Tic Tac Toe com ML]{\textbf{T1 – Tic Tac Toe com Machine Learning}}
-\subtitle{Inteligência Artificial – PUCRS}
-\author[Grupo]{[Nome dos Integrantes]}
-\institute[PUCRS]{Pontifícia Universidade Católica do Rio Grande do Sul\\Prof.ª Silvia Moraes}
+\title[T1 -- Tic Tac Toe com ML]{\textbf{T1 -- Tic Tac Toe com Machine Learning}}
+\subtitle{Intelig\^{e}ncia Artificial -- PUCRS}
+\author[Grupo]{Filipe Roman, Gabriel Hoppe, Leonardo Gemin, Mateus Tieppo, Pedro e Raul Leal}
+\institute[PUCRS]{Pontif\'{i}cia Universidade Cat\'{o}lica do Rio Grande do Sul\\
+Prof.a Silvia Moraes}
 \date{\today}
 
-% ═════════════════════════════════════════════════════════════
+% =============================================================
 \begin{document}
 
-% ── Slide 1 – Capa ───────────────────────────────────────────
 \begin{frame}
 \titlepage
 \end{frame}
 
-% ── Slide 2 – Sumário ────────────────────────────────────────
 \begin{frame}{Roteiro}
 \tableofcontents[hideallsubsections]
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
+% =============================================================
 \section{Objetivo}
 
 \begin{frame}{Objetivo do Trabalho}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
 \bigskip
-Criar uma \destaque{IA classificadora} que recebe o estado atual de um tabuleiro 3×3 e determina em qual das \destaque{5 classes} ele se encontra:
+Criar uma \destaque{IA classificadora} que recebe o estado de um tabuleiro 3x3 e determina em qual das \destaque{5 classes} ele se encontra:
 
 \bigskip
 \begin{block}{}
+\renewcommand{\arraystretch}{1.5}
 \begin{tabular}{cl}
-\bom{\faCheckCircle} & \classe{x\_vence} \\[4pt]
-\bom{\faCheckCircle} & \classe{o\_vence} \\[4pt]
-\bom{\faCheckCircle} & \classe{empate} \\[4pt]
-{\color{laranja}\faExclamationTriangle} & \classe{possibilidade\_fim\_jogo} \\[4pt]
-{\color{azulclaro}\faGamepad} & \classe{tem\_jogo} \\
+\bom{[V]} & \classe{x\_vence}               \\
+\bom{[V]} & \classe{o\_vence}               \\
+\bom{[V]} & \classe{empate}                 \\
+\aviso{[!]} & \classe{possibilidade\_fim\_jogo} \\
+{[--]}    & \classe{tem\_jogo}              \\
 \end{tabular}
 \end{block}
 \end{column}
 \begin{column}{0.44\textwidth}
 \begin{alertblock}{Importante}
-A IA \textbf{não é jogadora}. Ela atua como \textbf{árbitro}, verificando o estado do tabuleiro a cada turno.
+A IA \textbf{nao e jogadora}. Ela atua como \textbf{arbitro}, verificando o estado do tabuleiro a cada turno.
 \end{alertblock}
 
 \bigskip
-\begin{exampleblock}{Implementação}
-Todo o trabalho está em um único \textbf{Jupyter Notebook}, desde a geração do dataset até o front-end interativo.
+\begin{exampleblock}{Implementacao}
+Tudo em um unico \textbf{Jupyter Notebook}: dataset, treinamento, avaliacao e front-end interativo.
 \end{exampleblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
+% =============================================================
 \section{Dataset}
 
 \begin{frame}{Dataset Original da UCI}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\begin{block}{O que é?}
-\href{https://archive.ics.uci.edu/dataset/101/tic+tac+toe+endgame}{Tic-Tac-Toe Endgame} – UCI ML Repository
+\begin{block}{O que e?}
+\textit{Tic-Tac-Toe Endgame} -- UCI ML Repository
 \begin{itemize}
-  \item \textbf{958 instâncias}
-  \item 9 colunas: posições do tabuleiro (\texttt{x}, \texttt{o}, \texttt{b})
-  \item 1 coluna: classe (\texttt{positive} / \texttt{negative})
+  \item \textbf{958 instancias}
+  \item 9 colunas: posicoes (\texttt{x}, \texttt{o}, \texttt{b})
+  \item 1 coluna: \texttt{positive} / \texttt{negative}
 \end{itemize}
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{alertblock}{\faExclamationTriangle\ Problemas encontrados}
+\begin{alertblock}{Problemas encontrados}
 \begin{enumerate}
   \item \textbf{Apenas 2 classes:}\\
         \texttt{positive} = X venceu\\
-        \texttt{negative} = X não venceu\\
+        \texttt{negative} = X nao venceu\\
         \textit{Precisamos de 5 classes!}
-  \bigskip
-  \item \textbf{Só estados finais:}\\
+  \medskip
+  \item \textbf{So estados finais:}\\
         Sem \classe{tem\_jogo} nem\\
         \classe{possibilidade\_fim\_jogo}
 \end{enumerate}
@@ -136,211 +127,215 @@ Todo o trabalho está em um único \textbf{Jupyter Notebook}, desde a geração 
 \end{columns}
 
 \bigskip
-\begin{exampleblock}{\faCogs\ Solução}
-Geramos um \textbf{dataset multiclasse próprio} a partir das regras reais do jogo. O dataset da UCI foi usado apenas como referência de estrutura.
+\begin{exampleblock}{Solucao}
+Geramos um \textbf{dataset multiclasse proprio} a partir das regras reais do jogo. O dataset da UCI foi usado apenas como referencia de estrutura.
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Construção do Dataset Multiclasse}
+\begin{frame}{Construcao do Dataset Multiclasse}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\textbf{\faDatabase\ Como geramos:}
+\textbf{Como geramos:}
 \begin{enumerate}
-  \item Enumeramos todas as $3^9 = 19.683$ combinações possíveis de \texttt{x}, \texttt{o}, \texttt{b}
+  \item Enumeramos todas as $3^9 = 19.683$ combinacoes de \texttt{x}, \texttt{o}, \texttt{b}
   \item Filtramos com \texttt{tabuleiro\_valido()}:
-    \begin{itemize}
-      \item $|X| = |O|$ ou $|X| = |O|+1$
-      \item Dois jogadores não vencem juntos
-      \item Se X venceu, $|X| = |O|+1$
-      \item Se O venceu, $|X| = |O|$
-    \end{itemize}
+  \begin{itemize}
+    \item $|X| = |O|$ ou $|X| = |O|+1$
+    \item Dois jogadores nao vencem juntos
+    \item Se X venceu: $|X| = |O|+1$
+    \item Se O venceu: $|X| = |O|$
+  \end{itemize}
   \item Classificamos com \texttt{classificar\_estado\_real()}
 \end{enumerate}
-
-\bigskip
-\bom{5.556 estados válidos gerados}
+\medskip
+\bom{5.556 estados validos gerados}
 \end{column}
 \begin{column}{0.46\textwidth}
-\textbf{\faBalanceScale\ Balanceamento:}
-
-\bigskip
+\textbf{Balanceamento (ate 200 por classe):}
+\medskip
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lrr}
 \toprule
-\textbf{Classe} & \textbf{Disp.} & \textbf{Usado} \\
+\textbf{Classe}      & \textbf{Disp.} & \textbf{Usado} \\
 \midrule
-tem\_jogo & 678 & \bom{200} \\
-poss\_fim\_jogo & 3.842 & \bom{200} \\
-o\_vence & 358 & \bom{200} \\
-x\_vence & 662 & \bom{200} \\
-empate & 16 & {\color{laranja}16} \\
+tem\_jogo            & 678   & \bom{200} \\
+poss\_fim\_jogo      & 3.842 & \bom{200} \\
+o\_vence             & 358   & \bom{200} \\
+x\_vence             & 662   & \bom{200} \\
+empate               & 16    & \aviso{16} \\
 \midrule
-\textbf{Total} & 5.556 & \textbf{816} \\
+\textbf{Total}       & 5.556 & \textbf{816} \\
 \bottomrule
 \end{tabular}
+\medskip
 
-\bigskip
-\small{\color{laranja}\faInfoCircle\ \texttt{empate} tem só 16 casos válidos no espaço de estados do jogo — limitação do problema, não do método.}
+\small\aviso{Obs.:} \texttt{empate} tem so 16 casos validos -- limitacao do problema, nao do metodo.
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Pré-processamento e Divisão}
+\begin{frame}{Pre-processamento e Divisao}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\begin{block}{\faCode\ Codificação numérica}
-Algoritmos de ML exigem números:
-\bigskip
+\begin{block}{Codificacao numerica}
+Algoritmos de ML exigem numeros:
+\medskip
+\renewcommand{\arraystretch}{1.3}
 \begin{center}
 \begin{tabular}{ccc}
 \toprule
-\textbf{Símbolo} & \textbf{Valor} & \textbf{Significado} \\
+\textbf{Simbolo} & \textbf{Valor} & \textbf{Significado} \\
 \midrule
 \texttt{x} & $+1$ & jogada de X \\
 \texttt{o} & $-1$ & jogada de O \\
-\texttt{b} & $0$ & vazio \\
+\texttt{b} & $0$  & vazio \\
 \bottomrule
 \end{tabular}
 \end{center}
-\bigskip
+\medskip
 Classes codificadas com \texttt{LabelEncoder}.
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{block}{\faCut\ Divisão do dataset}
+\begin{block}{Divisao do dataset}
+\renewcommand{\arraystretch}{1.3}
 \begin{center}
-\begin{tikzpicture}[scale=0.8]
-  \draw[fill=azulpucrs!80, draw=none] (0,0) rectangle (7,0.7);
-  \draw[fill=azulclaro!70, draw=none] (4.9,0) rectangle (5.95,0.7);
-  \draw[fill=verde!60, draw=none] (5.95,0) rectangle (7,0.7);
-  \node[white] at (2.45,0.35) {\small\textbf{Treino 70\% — 571}};
-  \node[white] at (5.425,0.35) {\tiny Val 15\%};
-  \node[white] at (6.475,0.35) {\tiny Teste 15\%};
-\end{tikzpicture}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Conjunto} & \textbf{Proporcao} & \textbf{Amostras} \\
+\midrule
+Treino    & 70\% & 571 \\
+Validacao & 15\% & 122 \\
+Teste     & 15\% & 123 \\
+\bottomrule
+\end{tabular}
 \end{center}
+\medskip
 \begin{itemize}
-  \item \texttt{stratify=y} para manter proporção
+  \item \texttt{stratify=y} -- proporcao mantida
   \item \texttt{random\_state=42}
   \item \textbf{Mesmos arquivos} para todos os algoritmos
-  \item \textbf{Validação} → escolha de hiperparâmetros
-  \item \textbf{Teste} → avaliação final
+  \item Validacao $\to$ ajuste de hiperparametros
+  \item Teste $\to$ avaliacao final unica
 \end{itemize}
 \end{block}
 \end{column}
 \end{columns}
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
+% =============================================================
 \section{Algoritmos de IA}
 
-\begin{frame}{k-NN — K-Nearest Neighbors}
+\begin{frame}{k-NN -- K-Nearest Neighbors}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faQuestionCircle\ Como funciona?}
-Classifica uma nova instância com base nos \textbf{k vizinhos mais próximos} no espaço de características (distância Euclidiana). A classe predita é a \textbf{mais frequente} entre os vizinhos. Aprendizado \textit{lazy} — sem fase de treino explícita.
+\begin{block}{Como funciona?}
+Classifica com base nos \textbf{k vizinhos mais proximos} (distancia Euclidiana). A classe predita e a \textbf{mais frequente} entre os vizinhos. Aprendizado \textit{lazy} -- sem treino explicito.
 \end{block}
-
-\bigskip
-\begin{block}{\faSlidersH\ Parâmetros testados}
+\medskip
+\begin{block}{Parametros testados}
+\renewcommand{\arraystretch}{1.2}
 \begin{center}
 \begin{tabular}{cc}
 \toprule
-\textbf{k} & \textbf{Val. Acurácia} \\
+\textbf{k} & \textbf{Acuracia (validacao)} \\
 \midrule
-3 & 70,5\% \\
+3          & 70,5\% \\
 \textbf{5} & \bom{75,4\%} \\
-7 & 72,1\% \\
+7          & 72,1\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faCheckCircle\ Escolha: k = 5}
-Equilibra sensibilidade ao ruído (k baixo overfita) e suavização excessiva (k alto perde detalhes).
+\begin{exampleblock}{Escolha: k = 5}
+Equilibra sensibilidade ao ruido (k baixo overfita) e suavizacao excessiva (k alto perde detalhes locais).
 \end{exampleblock}
-
-\bigskip
-\begin{alertblock}{\faChartBar\ Resultado no Teste}
+\medskip
+\begin{alertblock}{Resultado no Teste}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ll}
-Acurácia & 74,8\% \\
+Acuracia  & 74,8\% \\
 Precision & 60,5\% \\
-Recall & 61,3\% \\
-F1-macro & \ruim{59,5\%} \\
+Recall    & 61,3\% \\
+F1-macro  & \ruim{59,5\%} \\
 \end{tabular}
 \end{alertblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{MLP — Multilayer Perceptron}
+\begin{frame}{MLP -- Multilayer Perceptron}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faQuestionCircle\ Como funciona?}
-Rede neural com camadas densas. Cada neurônio aplica ativação não-linear (ReLU) à soma ponderada das entradas. Aprende por \textbf{retropropagação}, ajustando pesos para minimizar o erro.
+\begin{block}{Como funciona?}
+Rede neural com camadas densas. Cada neuronio aplica ativacao nao-linear (ReLU) a soma ponderada das entradas. Aprende por \textbf{retropropagacao}, ajustando pesos para minimizar o erro de classificacao.
 \end{block}
-
-\bigskip
-\begin{block}{\faNetworkWired\ Topologias testadas}
+\medskip
+\begin{block}{Topologias testadas}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{lc}
 \toprule
-\textbf{Topologia} & \textbf{Val.} \\
+\textbf{Topologia}          & \textbf{Val.} \\
 \midrule
-$9 \to 16 \to 5$ & 76,2\% \\
-$9 \to 32 \to 5$ & 80,3\% \\
-$\mathbf{9 \to 32 \to 16 \to 5}$ & \bom{86,9\%} \\
+$9 \to 16 \to 5$            & 76,2\% \\
+$9 \to 32 \to 5$            & 80,3\% \\
+$\mathbf{9\to32\to16\to5}$  & \bom{86,9\%} \\
 \bottomrule
 \end{tabular}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faCheckCircle\ Topologia final}
-\[9 \xrightarrow{} 32 \xrightarrow{} 16 \xrightarrow{} 5\]
-Duas camadas ocultas capturam interações complexas entre posições do tabuleiro.\\
+\begin{exampleblock}{Topologia final}
+\[ 9 \;\to\; 32 \;\to\; 16 \;\to\; 5 \]
+Duas camadas ocultas capturam interacoes complexas entre posicoes.\\
+\smallskip
 \small\texttt{max\_iter=1000, random\_state=42}
 \end{exampleblock}
-
-\bigskip
-\begin{alertblock}{\faChartBar\ Resultado no Teste}
+\medskip
+\begin{alertblock}{Resultado no Teste}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ll}
-Acurácia & 77,2\% \\
+Acuracia  & 77,2\% \\
 Precision & 62,6\% \\
-Recall & 63,3\% \\
-F1-macro & \ruim{62,7\%} \\
+Recall    & 63,3\% \\
+F1-macro  & \ruim{62,7\%} \\
 \end{tabular}
 \end{alertblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Árvore de Decisão}
+\begin{frame}{Arvore de Decisao}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faQuestionCircle\ Como funciona?}
-Constrói um modelo hierárquico de \textbf{regras de classificação}. Em cada nó seleciona o atributo e limiar que melhor separa as classes (Gini ou Entropia). A classificação percorre a árvore da raiz até uma folha.
+\begin{block}{Como funciona?}
+Constroi hierarquia de \textbf{regras de classificacao}. Em cada no seleciona o atributo que melhor separa as classes (Gini ou Entropia). A predicao percorre a arvore da raiz ate uma folha.
 \end{block}
-
-\bigskip
-\begin{block}{\faSlidersH\ Hiperparâmetros testados}
-\small 8 combinações:
+\medskip
+\begin{block}{Hiperparametros testados}
+8 combinacoes:
 \begin{itemize}
-  \item \texttt{max\_depth} $\in$ \{3, 5, 10, \texttt{None}\}
-  \item \texttt{criterion} $\in$ \{\textit{gini}, \textit{entropy}\}
+  \item \texttt{max\_depth} $\in \{3,\, 5,\, 10,\, \text{None}\}$
+  \item \texttt{criterion} $\in \{\text{gini},\, \text{entropy}\}$
 \end{itemize}
+\medskip
 \bom{Melhor: depth=None, criterion=entropy}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faCheckCircle\ Justificativa}
-Profundidade ilimitada permite aprender todas as regras. Entropia penaliza mais o desequilíbrio entre classes que o Gini.
+\begin{exampleblock}{Justificativa}
+Profundidade ilimitada aprende todas as regras. Entropia penaliza mais o desequilibrio entre classes do que Gini.
 \end{exampleblock}
-
-\bigskip
-\begin{alertblock}{\faChartBar\ Resultado no Teste}
+\medskip
+\begin{alertblock}{Resultado no Teste}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ll}
-Acurácia & 61,0\% \\
+Acuracia  & 61,0\% \\
 Precision & 52,2\% \\
-Recall & 50,0\% \\
-F1-macro & \ruim{50,8\%} \\
+Recall    & 50,0\% \\
+F1-macro  & \ruim{50,8\%} \\
 \end{tabular}
 \end{alertblock}
 \end{column}
@@ -350,108 +345,107 @@ F1-macro & \ruim{50,8\%} \\
 \begin{frame}{Random Forest}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faQuestionCircle\ Como funciona?}
-\textbf{Ensemble} de múltiplas árvores de decisão treinadas sobre amostras \textit{bootstrap} do conjunto de treino (\textit{bagging}). Em cada divisão, considera apenas um \textbf{subconjunto aleatório} de atributos. Predição final por \textbf{votação majoritária}. Isso reduz variância e overfitting de uma única árvore.
+\begin{block}{Como funciona?}
+\textbf{Ensemble} de multiplas arvores treinadas sobre amostras \textit{bootstrap} (\textit{bagging}). Em cada divisao usa apenas um \textbf{subconjunto aleatorio} de atributos. Predicao por \textbf{votacao majoritaria}. Reduz variancia e overfitting em relacao a uma unica arvore.
 \end{block}
-
-\bigskip
-\begin{block}{\faSlidersH\ Parâmetros testados}
-\small 6 combinações:
+\medskip
+\begin{block}{Parametros testados}
+6 combinacoes:
 \begin{itemize}
-  \item \texttt{n\_estimators} $\in$ \{100, 200\}
-  \item \texttt{max\_depth} $\in$ \{5, 10, \texttt{None}\}
+  \item \texttt{n\_estimators} $\in \{100,\, 200\}$
+  \item \texttt{max\_depth} $\in \{5,\, 10,\, \text{None}\}$
 \end{itemize}
+\medskip
 \bom{Melhor: n\_estimators=200, depth=None}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faCheckCircle\ Justificativa}
-200 árvores reduzem mais a variância. Profundidade ilimitada é segura no ensemble pois a aleatoriedade controla o overfitting.
+\begin{exampleblock}{Justificativa}
+200 arvores reduzem mais a variancia. Profundidade ilimitada e segura pois a aleatoriedade do ensemble controla o overfitting.
 \end{exampleblock}
-
-\bigskip
-\begin{block}{\faChartBar\ Resultado no Teste}
+\medskip
+\begin{block}{Resultado no Teste}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ll}
-Acurácia & 82,9\% \\
+Acuracia  & 82,9\% \\
 Precision & 66,8\% \\
-Recall & 68,0\% \\
-F1-macro & {\color{laranja}\textbf{66,8\%}} \\
+Recall    & 68,0\% \\
+F1-macro  & \aviso{66,8\%} \\
 \end{tabular}
 \end{block}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{SVM — Support Vector Machine}
+\begin{frame}{SVM -- Support Vector Machine}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faQuestionCircle\ Como funciona?}
-Busca o \textbf{hiperplano} que maximiza a \textbf{margem} entre as classes. Para dados não-linearmente separáveis usa o \textit{kernel trick} para mapear a um espaço de maior dimensão. $C$ controla o equilíbrio entre margem e erros de treino. Multiclasse via \textit{One-vs-Rest}.
+\begin{block}{Como funciona?}
+Busca o \textbf{hiperplano} que maximiza a \textbf{margem} entre as classes. Para dados nao-linearmente separaveis usa o \textit{kernel trick} para mapear a um espaco de maior dimensao. Parametro $C$ controla equilibrio entre margem e erros. Multiclasse via \textit{One-vs-Rest}.
 \end{block}
-
-\bigskip
-\begin{block}{\faSlidersH\ Parâmetros testados}
-\small 6 combinações:
+\medskip
+\begin{block}{Parametros testados}
+6 combinacoes:
 \begin{itemize}
-  \item \texttt{kernel} $\in$ \{\textit{linear}, \textit{rbf}\}
-  \item \texttt{C} $\in$ \{0.1, 1, 10\}
+  \item \texttt{kernel} $\in \{\text{linear},\, \text{rbf}\}$
+  \item \texttt{C} $\in \{0.1,\, 1,\, 10\}$
 \end{itemize}
+\medskip
 \bom{Melhor: kernel=rbf, C=10}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faCheckCircle\ Justificativa}
-RBF captura relações \textbf{não-lineares} entre posições (essencial para este problema). $C=10$ produz margem mais agressiva, adequada às fronteiras complexas entre classes.
+\begin{exampleblock}{Justificativa}
+RBF captura relacoes \textbf{nao-lineares} entre posicoes (essencial para este problema). $C=10$ produz margem agressiva, adequada as fronteiras complexas entre as classes.
 \end{exampleblock}
-
-\bigskip
-\begin{exampleblock}{\faChartBar\ Resultado no Teste}
+\medskip
+\begin{exampleblock}{Resultado no Teste}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ll}
-Acurácia & \bom{87,8\%} \\
+Acuracia  & \bom{87,8\%} \\
 Precision & \bom{70,7\%} \\
-Recall & \bom{72,0\%} \\
-F1-macro & \bom{71,3\%} \\
+Recall    & \bom{72,0\%} \\
+F1-macro  & \bom{71,3\%} \\
 \end{tabular}
 \end{exampleblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
-\section{Comparação e Melhor Modelo}
+% =============================================================
+\section{Comparacao e Melhor Modelo}
 
-\begin{frame}{Comparação dos Modelos}
+\begin{frame}{Comparacao dos Modelos}
+\renewcommand{\arraystretch}{1.5}
 \begin{center}
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Modelo} & \textbf{Acurácia} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-macro} \\
+\textbf{Modelo} & \textbf{Acuracia} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-macro} \\
 \midrule
-\rowcolor{green!15}
-\textbf{SVM (rbf, C=10)} & \bom{87,8\%} & \bom{70,7\%} & \bom{72,0\%} & \bom{71,3\%} \\
-Random Forest & 82,9\% & 66,8\% & 68,0\% & 66,8\% \\
-MLP (32,16) & 77,2\% & 62,6\% & 63,3\% & 62,7\% \\
-k-NN (k=5) & 74,8\% & 60,5\% & 61,3\% & 59,5\% \\
-Árvore de Decisão & \ruim{61,0\%} & \ruim{52,2\%} & \ruim{50,0\%} & \ruim{50,8\%} \\
+\textbf{SVM (rbf, C=10)}  & \bom{87,8\%} & \bom{70,7\%} & \bom{72,0\%} & \bom{71,3\%} \\
+Random Forest             & 82,9\% & 66,8\% & 68,0\% & 66,8\% \\
+MLP (32,16)               & 77,2\% & 62,6\% & 63,3\% & 62,7\% \\
+k-NN (k=5)                & 74,8\% & 60,5\% & 61,3\% & 59,5\% \\
+Arvore de Decisao         & \ruim{61,0\%} & \ruim{52,2\%} & \ruim{50,0\%} & \ruim{50,8\%} \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\bigskip
+\medskip
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{alertblock}{\faInfoCircle\ Nota sobre \texttt{empate}}
-Todos os modelos obtiveram recall=0 para \texttt{empate} (apenas 3 casos no teste). Limitação intrínseca do espaço de estados — não compromete os demais resultados.
+\begin{alertblock}{Nota sobre \texttt{empate}}
+\small Todos os modelos recall=0 para \texttt{empate} (3 casos no teste). Limitacao do espaco de estados do jogo -- documentada no relatorio.
 \end{alertblock}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{exampleblock}{\faTrophy\ Melhor modelo}
-\textbf{SVM} lidera em todas as métricas. Fronteiras não-lineares do problema favorecem o kernel RBF.
+\begin{exampleblock}{Melhor modelo}
+\textbf{SVM} lidera em todas as metricas. Fronteiras nao-lineares favorecem o kernel RBF.
 \end{exampleblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Gráfico de Comparação}
+\begin{frame}{Grafico de Comparacao}
 \begin{center}
 \includegraphics[width=0.82\textwidth]{output/comparacao_modelos.png}
 \end{center}
@@ -460,158 +454,156 @@ Todos os modelos obtiveram recall=0 para \texttt{empate} (apenas 3 casos no test
 \begin{frame}{Por que o SVM?}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
-\begin{block}{\faTrophy\ Critério de seleção}
-Escolha baseada principalmente no \destaque{F1-score macro} — mais robusto que acurácia simples em conjuntos com classes desbalanceadas (\texttt{empate} com apenas 16 amostras).
+\begin{block}{Criterio de selecao}
+Escolha baseada no \destaque{F1-score macro} -- mais robusto que acuracia simples para conjuntos com classes desbalanceadas (\texttt{empate} com apenas 16 amostras).
 \end{block}
-
-\bigskip
-\begin{exampleblock}{\faCheckCircle\ SVM venceu porque…}
+\medskip
+\begin{exampleblock}{SVM venceu porque...}
 \begin{itemize}
-  \item Kernel RBF captura relações \textbf{não-lineares} entre posições do tabuleiro
-  \item Fronteira entre \classe{tem\_jogo} e \classe{possibilidade\_fim\_jogo} é complexa — o SVM encontrou a separação ótima
-  \item Melhor generalização: consistência entre validação e teste
+  \item Kernel RBF captura relacoes \textbf{nao-lineares} entre posicoes do tabuleiro
+  \item Fronteira entre \classe{tem\_jogo} e \classe{possibilidade\_fim\_jogo} e complexa -- SVM encontrou separacao otima
+  \item Melhor generalizacao: consistencia entre validacao e teste
 \end{itemize}
 \end{exampleblock}
 \end{column}
 \begin{column}{0.44\textwidth}
+\renewcommand{\arraystretch}{1.35}
 \begin{center}
 \begin{tabular}{lc}
 \toprule
-\textbf{Métrica} & \textbf{SVM} \\
+\textbf{Metrica} & \textbf{SVM} \\
 \midrule
-Acurácia & \bom{87,8\%} \\
+Acuracia & \bom{87,8\%} \\
 F1-macro & \bom{71,3\%} \\
 \midrule
-\multicolumn{2}{l}{\small\textit{Por classe:}} \\
-\texttt{o\_vence} & \bom{93,8\%} \\
-\texttt{x\_vence} & \bom{95,1\%} \\
+\multicolumn{2}{l}{\small\textit{F1 por classe:}} \\
+\texttt{o\_vence}  & \bom{93,8\%} \\
+\texttt{x\_vence}  & \bom{95,1\%} \\
 \texttt{tem\_jogo} & \bom{88,1\%} \\
 \texttt{poss\_fim} & 79,3\% \\
-\texttt{empate} & \ruim{0,0\%} \\
+\texttt{empate}    & \ruim{0,0\%} \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\bigskip
-\small Modelo salvo em \texttt{output/melhor\_modelo.pkl} com \texttt{joblib}.
+\smallskip
+\small Salvo em \texttt{output/melhor\_modelo.pkl}.
 \end{column}
 \end{columns}
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
+% =============================================================
 \section{Front-end}
 
-\begin{frame}{Front-end — Visão Geral}
+\begin{frame}{Front-end -- Visao Geral}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
-\begin{block}{\faDesktop\ Implementação}
-Interface visual interativa com \textbf{ipywidgets}, diretamente no Jupyter Notebook. Vai além do "front-end mínimo" pedido.
+\begin{block}{Implementacao}
+Interface visual com \textbf{ipywidgets} direto no Jupyter Notebook -- vai alem do front-end minimo pedido.
 \end{block}
-
-\bigskip
-\begin{block}{\faGamepad\ Funcionalidades}
+\medskip
+\begin{block}{Funcionalidades}
 \begin{itemize}
-  \item Tabuleiro 3×3 clicável (botões 90×90px)
+  \item Tabuleiro 3x3 clicavel (botoes 90x90px)
   \item X em \textcolor{azulclaro}{\textbf{azul}}, O em \textcolor{vermelho}{\textbf{vermelho}}
-  \item \textbf{Linha vencedora} destacada em amarelo
-  \item \textbf{Empate}: todas as células cinzas
+  \item Linha vencedora em \textcolor{laranja}{\textbf{amarelo}}
+  \item Empate: todas as celulas em cinza
   \item Feedback da IA a cada jogada
   \item Placar acumulado entre partidas
-  \item Barra visual de acurácia da IA
+  \item Barra visual de acuracia da IA
 \end{itemize}
 \end{block}
 \end{column}
 \begin{column}{0.46\textwidth}
-\begin{block}{\faList\ Fluxo de uma jogada}
+\begin{block}{Fluxo de uma jogada}
 \begin{enumerate}
   \small
-  \item Humano (X) clica em célula vazia
-  \item IA classifica o estado
-  \item Mostra: predição vs. real + acerto/erro
-  \item Se jogo acabou → encerra
-  \item Máquina (O) joga aleatoriamente
+  \item Humano (X) clica em celula vazia
+  \item IA classifica o estado atual
+  \item Mostra predicao vs.\ real + acerto/erro
+  \item Se jogo acabou, encerra
+  \item Maquina (O) joga aleatoriamente
   \item IA classifica novamente
-  \item Repete até o fim
+  \item Repete ate o fim
 \end{enumerate}
 \end{block}
-
-\bigskip
-\begin{alertblock}{\faExclamationTriangle\ Regras da professora}
+\medskip
+\begin{alertblock}{Regras da professora}
 \small
 \begin{itemize}
-  \item IA erra fim de jogo → \textbf{encerra mesmo assim}
-  \item IA detecta fim incorretamente → \textbf{continua}
+  \item IA nao detecta fim $\Rightarrow$ \textbf{encerra mesmo assim}
+  \item IA detecta fim incorreto $\Rightarrow$ \textbf{continua}
 \end{itemize}
 \end{alertblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Front-end — Resultados da IA}
+\begin{frame}{Front-end -- Resultados da IA}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
-\begin{block}{\faChartPie\ Desempenho em 5 partidas}
+\begin{block}{Desempenho em 5 partidas}
+\renewcommand{\arraystretch}{1.4}
 \begin{center}
-\bigskip
 \begin{tabular}{lc}
 \toprule
-\textbf{Métrica} & \textbf{Valor} \\
+\textbf{Metrica} & \textbf{Valor} \\
 \midrule
-Partidas jogadas & 5 \\
-Total de predições & 29 \\
-\bom{Acertos} & \bom{24} \\
-\ruim{Erros} & \ruim{5} \\
+Partidas jogadas   & 5 \\
+Total predicoes    & 29 \\
+Acertos            & \bom{24} \\
+Erros              & \ruim{5} \\
 \midrule
-\textbf{Acurácia da IA} & \bom{\textbf{82,8\%}} \\
+\textbf{Acuracia da IA} & \bom{\textbf{82,8\%}} \\
 \bottomrule
 \end{tabular}
-\bigskip
 \end{center}
 \end{block}
 \end{column}
 \begin{column}{0.44\textwidth}
-\begin{block}{\faTable\ Por classe}
+\begin{block}{Acertos por classe}
+\renewcommand{\arraystretch}{1.3}
 \begin{center}
 \begin{tabular}{lcc}
 \toprule
-\textbf{Estado} & \textbf{Acertos} & \textbf{Total} \\
+\textbf{Estado}    & \textbf{Acertos} & \textbf{Total} \\
 \midrule
 \texttt{tem\_jogo} & \bom{12} & 12 \\
-\texttt{poss\_fim} & {\color{laranja}7} & 12 \\
-\texttt{x\_vence} & \bom{5} & 5 \\
+\texttt{poss\_fim} & \aviso{7} & 12 \\
+\texttt{x\_vence}  & \bom{5}  & 5  \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{block}
-
-\bigskip
-\begin{exampleblock}{\faInfoCircle\ Análise}
-\small Os 5 erros foram todos em \classe{possibilidade\_fim\_jogo} — a fronteira mais difícil do problema, coerente com os resultados no teste.
+\medskip
+\begin{exampleblock}{Analise}
+\small Os 5 erros foram em \classe{possibilidade\_fim\_jogo} -- a fronteira mais dificil, coerente com os resultados no teste.
 \end{exampleblock}
 \end{column}
 \end{columns}
 \end{frame}
 
-% ═════════════════════════════════════════════════════════════
-\section{Conclusão}
+% =============================================================
+\section{Conclusao}
 
 \begin{frame}{Ferramentas de IA Utilizadas}
+\renewcommand{\arraystretch}{1.45}
 \begin{center}
 \begin{tabular}{p{3.2cm}p{8.5cm}}
 \toprule
 \textbf{Ferramenta} & \textbf{Onde foi usada} \\
 \midrule
-\textbf{scikit-learn} & Implementação dos 5 classificadores, LabelEncoder, train\_test\_split, métricas \\
-\addlinespace
-\textbf{pandas / numpy} & Manipulação do dataset, geração de estados válidos \\
-\addlinespace
-\textbf{matplotlib} & Gráfico comparativo de modelos \\
-\addlinespace
-\textbf{joblib} & Serialização e carregamento do modelo SVM \\
-\addlinespace
-\textbf{ipywidgets} & Interface gráfica interativa do front-end \\
-\addlinespace
-\textbf{Claude (Anthropic)} & Estruturação do código, desenvolvimento do front-end com ipywidgets e elaboração do relatório \\
+scikit-learn
+  & 5 classificadores, LabelEncoder, train\_test\_split, metricas \\
+pandas / numpy
+  & Manipulacao do dataset e geracao de estados validos \\
+matplotlib
+  & Grafico comparativo de modelos \\
+joblib
+  & Serializacao e carregamento do modelo SVM \\
+ipywidgets
+  & Interface grafica interativa do front-end \\
+Claude (Anthropic)
+  & Estruturacao do codigo, front-end e elaboracao do relatorio \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -620,22 +612,28 @@ Total de predições & 29 \\
 \begin{frame}{Dificuldades e Ganhos}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\begin{alertblock}{\faExclamationTriangle\ Dificuldades}
+\begin{alertblock}{Dificuldades}
 \begin{enumerate}
-  \item \textbf{Dataset inadequado:} UCI não tinha as 5 classes — precisamos gerar dataset sintético do zero
-  \item \textbf{Escassez de \texttt{empate}:} apenas 16 estados válidos no espaço inteiro do jogo
-  \item \textbf{Fronteira difícil:} distinguir \texttt{tem\_jogo} de \texttt{possibilidade\_fim\_jogo} exige análise combinatória
-  \item \textbf{Front-end no Jupyter:} gerenciamento de estado entre jogadas com ipywidgets
+  \item \textbf{Dataset inadequado:} UCI nao tinha as 5 classes -- geramos dataset sintetico
+  \medskip
+  \item \textbf{Escassez de empate:} apenas 16 estados validos em todo o espaco do jogo
+  \medskip
+  \item \textbf{Fronteira dificil:} distinguir \texttt{tem\_jogo} de \texttt{poss\_fim\_jogo} exige analise combinatoria
+  \medskip
+  \item \textbf{Front-end:} gerenciamento de estado entre jogadas com ipywidgets
 \end{enumerate}
 \end{alertblock}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{exampleblock}{\faThumbsUp\ Ganhos}
+\begin{exampleblock}{Ganhos}
 \begin{enumerate}
-  \item Compreensão do \textbf{ciclo completo} de ML: dados → treino → avaliação → implantação
-  \item Diferenças práticas entre algoritmos: SVM $>$ RF $>$ MLP $>$ kNN $>$ DT neste problema
-  \item Importância do \textbf{balanceamento} de classes e seu impacto nas métricas macro
-  \item Desenvolvimento de sistema funcional com \textbf{interface interativa}
+  \item Ciclo completo de ML: dados $\to$ treino $\to$ avaliacao $\to$ implantacao
+  \medskip
+  \item Diferencas praticas: SVM $>$ RF $>$ MLP $>$ kNN $>$ DT neste problema
+  \medskip
+  \item Importancia do \textbf{balanceamento} de classes nas metricas macro
+  \medskip
+  \item Sistema funcional com \textbf{interface interativa} no proprio notebook
 \end{enumerate}
 \end{exampleblock}
 \end{column}
@@ -644,20 +642,10 @@ Total de predições & 29 \\
 
 \begin{frame}[plain]
 \begin{center}
-\vspace{1.5cm}
-{\Huge \textbf{\color{azulpucrs} Obrigado!}}
-
-\vspace{1cm}
-{\large Dúvidas?}
-
-\vspace{1.5cm}
-\begin{tabular}{cc}
-\faGithub\ Repositório & \faBook\ Notebook \\
-\texttt{github.com/[usuario]/tic-tac-toe-ml} & \texttt{tic\_tac\_toe\_ml.ipynb} \\
-\end{tabular}
-
-\vspace{1cm}
-\small\color{gray} PUCRS — Inteligência Artificial — Prof.ª Silvia Moraes
+\vspace{2.2cm}
+{\Huge \textbf{\color{azulpucrs} Obrigado!}}\\[1cm]
+{\Large Duvidas?}\\[1.5cm]
+\small\color{gray} PUCRS -- Inteligencia Artificial -- Prof.a Silvia Moraes
 \end{center}
 \end{frame}
 

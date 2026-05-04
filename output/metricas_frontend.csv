@@ -1,6 +1,0 @@
-jogador,ia,real,acertou
-Você (X),tem_jogo,tem_jogo,True
-Máquina (O),tem_jogo,tem_jogo,True
-Você (X),possibilidade_fim_jogo,possibilidade_fim_jogo,True
-Máquina (O),possibilidade_fim_jogo,possibilidade_fim_jogo,True
-Você (X),x_vence,x_vence,True
