@@ -1,0 +1,6 @@
+Modelo,Acuracia,Precision_macro,Recall_macro,F1_macro
+SVM,0.878,0.7072,0.72,0.7126
+Random Forest,0.8293,0.6682,0.68,0.6678
+MLP,0.7724,0.6258,0.6333,0.6269
+k-NN,0.748,0.6054,0.6133,0.5954
+Arvore de Decisao,0.6098,0.5218,0.5,0.5079

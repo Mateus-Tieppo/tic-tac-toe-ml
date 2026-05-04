@@ -1,0 +1,463 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{setspace}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{6pt}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+
+\title{
+    \Large \textbf{Trabalho 1 -- Tic Tac Toe com Machine Learning} \\
+    \vspace{0.5em}
+    \large Disciplina de Inteligência Artificial -- PUCRS \\
+    \large Prof.ª Silvia Moraes
+}
+\author{[Nome dos Integrantes do Grupo]}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =============================================================
+\section{Introdução}
+
+O Jogo da Velha (\textit{Tic Tac Toe}) é um jogo clássico disputado em um tabuleiro 3×3 por dois jogadores, X e O. O jogo termina quando um dos jogadores alinha três peças na horizontal, vertical ou diagonal, ou quando todas as 9 casas são preenchidas sem vencedor.
+
+Este trabalho implementa uma \textbf{Inteligência Artificial classificadora} capaz de analisar o estado atual do tabuleiro e classificá-lo em uma de cinco categorias, auxiliando o controle do fluxo do jogo. A IA \textbf{não é jogadora}: ela atua como árbitro, verificando o estado a cada turno.
+
+Toda a implementação foi realizada em um único Jupyter Notebook (\texttt{tic\_tac\_toe\_ml.ipynb}), utilizando Python e bibliotecas padrão de Machine Learning.
+
+% =============================================================
+\section{Objetivo}
+
+Desenvolver um sistema de IA capaz de receber como entrada o estado atual de um tabuleiro 3×3 do Jogo da Velha e classificar esse estado em uma das cinco classes:
+
+\begin{itemize}
+    \item \texttt{tem\_jogo} -- o jogo ainda está em andamento, sem ameaça imediata de vitória;
+    \item \texttt{possibilidade\_fim\_jogo} -- algum jogador tem duas peças alinhadas e uma casa vazia naquela linha/coluna/diagonal;
+    \item \texttt{empate} -- tabuleiro completo sem vencedor;
+    \item \texttt{o\_vence} -- o jogador O venceu;
+    \item \texttt{x\_vence} -- o jogador X venceu.
+\end{itemize}
+
+Além da IA, o trabalho inclui um \textit{front-end} interativo dentro do Jupyter Notebook, onde um humano joga contra a máquina enquanto a IA classifica o estado do tabuleiro a cada jogada.
+
+% =============================================================
+\section{Dataset}
+
+\subsection{Dataset Original da UCI}
+
+O dataset utilizado como referência é o \textbf{Tic-Tac-Toe Endgame Dataset} da UCI Machine Learning Repository:
+
+\begin{center}
+\url{https://archive.ics.uci.edu/dataset/101/tic+tac+toe+endgame}
+\end{center}
+
+O arquivo \texttt{tic-tac-toe.data} contém \textbf{958 instâncias}, cada uma representando um estado do tabuleiro ao final de uma partida. As 9 primeiras colunas representam as posições do tabuleiro com valores \texttt{x}, \texttt{o} ou \texttt{b} (blank/vazio), e a décima coluna indica a classe original: \texttt{positive} (X venceu) ou \texttt{negative} (X não venceu).
+
+\subsection{Problemas Encontrados no Dataset Original}
+
+Após análise, identificamos dois problemas que impedem o uso direto do dataset da UCI:
+
+\begin{enumerate}
+    \item \textbf{Apenas duas classes}: O dataset classifica apenas se X venceu ou não. O problema exige \textbf{cinco classes} distintas.
+    \item \textbf{Apenas estados finais}: O dataset representa exclusivamente tabuleiros ao fim da partida, não contemplando estados intermediários como \texttt{tem\_jogo} e \texttt{possibilidade\_fim\_jogo}.
+\end{enumerate}
+
+Por esses motivos, o dataset da UCI foi utilizado apenas como referência de estrutura. Foi necessário \textbf{gerar um dataset multiclasse} com base nas regras reais do jogo da velha.
+
+\subsection{Construção do Dataset Multiclasse}
+
+\subsubsection{Geração dos Estados}
+
+Enumeramos todas as $3^9 = 19.683$ combinações possíveis de \texttt{x}, \texttt{o} e \texttt{b} para as 9 posições do tabuleiro. Cada combinação foi filtrada pela função \texttt{tabuleiro\_valido()}, que verifica as seguintes regras:
+
+\begin{itemize}
+    \item X começa o jogo, portanto a quantidade de X deve ser igual à de O, ou exatamente uma unidade maior ($|X| = |O|$ ou $|X| = |O| + 1$);
+    \item Os dois jogadores não podem vencer simultaneamente;
+    \item Se X venceu, deve ter exatamente uma jogada a mais que O;
+    \item Se O venceu, X e O devem ter o mesmo número de jogadas.
+\end{itemize}
+
+Após a filtragem, obtivemos \textbf{5.556 estados válidos}.
+
+\subsubsection{Classificação dos Estados}
+
+A função \texttt{classificar\_estado\_real()} aplica a seguinte lógica em ordem de prioridade:
+
+\begin{enumerate}
+    \item Se X tem três peças alinhadas $\rightarrow$ \texttt{x\_vence};
+    \item Se O tem três peças alinhadas $\rightarrow$ \texttt{o\_vence};
+    \item Se não há casas vazias $\rightarrow$ \texttt{empate};
+    \item Se algum jogador tem exatamente 2 peças + 1 vazio em uma linha/coluna/diagonal $\rightarrow$ \texttt{possibilidade\_fim\_jogo};
+    \item Caso contrário $\rightarrow$ \texttt{tem\_jogo}.
+\end{enumerate}
+
+As combinações vencedoras verificadas são as 8 combinações clássicas do jogo:
+
+\[
+\{[0,1,2],\ [3,4,5],\ [6,7,8],\ [0,3,6],\ [1,4,7],\ [2,5,8],\ [0,4,8],\ [2,4,6]\}
+\]
+
+\subsubsection{Balanceamento do Dataset}
+
+Para evitar viés nos modelos, selecionamos até \textbf{200 amostras por classe}. Quando há menos de 200 exemplos válidos, utilizamos todos os disponíveis. A classe \texttt{empate} apresenta apenas \textbf{16 instâncias válidas} em todo o espaço de estados, pois é muito difícil um tabuleiro ser completamente preenchido sem que antes haja \texttt{possibilidade\_fim\_jogo}. Essa é uma limitação intrínseca ao espaço de estados do jogo, e não do método adotado.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Classe} & \textbf{Disponível} & \textbf{Selecionado} \\
+\midrule
+tem\_jogo & 678 & 200 \\
+possibilidade\_fim\_jogo & 3.842 & 200 \\
+o\_vence & 358 & 200 \\
+x\_vence & 662 & 200 \\
+empate & 16 & 16 \\
+\midrule
+\textbf{Total} & \textbf{5.556} & \textbf{816} \\
+\bottomrule
+\end{tabular}
+\caption{Distribuição das classes no dataset multiclasse balanceado.}
+\end{table}
+
+O dataset foi salvo em \texttt{data/dataset\_multiclasse.csv}.
+
+\subsection{Pré-processamento}
+
+Os algoritmos de Machine Learning trabalham com representações numéricas. Por isso, os valores das posições foram mapeados:
+
+\[
+\texttt{x} \rightarrow 1, \quad \texttt{o} \rightarrow -1, \quad \texttt{b} \rightarrow 0
+\]
+
+Essa codificação é semanticamente coerente: X e O são opostos, e 0 representa ausência de jogada. As classes foram codificadas numericamente com \texttt{LabelEncoder} do scikit-learn.
+
+% =============================================================
+\section{Divisão do Dataset}
+
+O dataset balanceado (816 amostras) foi dividido fisicamente em três conjuntos, mantendo a proporção das classes em cada split por meio do parâmetro \texttt{stratify=y} e \texttt{random\_state=42} para reprodutibilidade:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Conjunto} & \textbf{Proporção} & \textbf{Amostras} & \textbf{Arquivo} \\
+\midrule
+Treino & 70\% & 571 & \texttt{data/treino.csv} \\
+Validação & 15\% & 122 & \texttt{data/validacao.csv} \\
+Teste & 15\% & 123 & \texttt{data/teste.csv} \\
+\midrule
+\textbf{Total} & \textbf{100\%} & \textbf{816} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Divisão física do dataset.}
+\end{table}
+
+O conjunto de \textbf{validação} foi usado exclusivamente para selecionar os melhores hiperparâmetros de cada algoritmo. O conjunto de \textbf{teste} foi usado apenas uma vez, para avaliar o desempenho final de cada modelo, garantindo uma avaliação imparcial. \textbf{Todos os algoritmos utilizaram os mesmos arquivos}, tornando a comparação justa.
+
+% =============================================================
+\section{Soluções de IA}
+
+\subsection{k-NN (K-Nearest Neighbors)}
+
+\subsubsection{Funcionamento}
+O k-NN classifica uma nova instância com base nos \textit{k} vizinhos mais próximos no espaço de características, usando uma medida de distância (por padrão, Euclidiana). A classe predita é a mais frequente entre os \textit{k} vizinhos. É um algoritmo simples, sem fase de treinamento explícita (aprendizado preguiçoso).
+
+\subsubsection{Parâmetros Testados e Escolha}
+Testamos $k \in \{3, 5, 7\}$ no conjunto de validação:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\toprule
+\textbf{k} & \textbf{Acurácia (validação)} \\
+\midrule
+3 & 70,5\% \\
+\textbf{5} & \textbf{75,4\%} \\
+7 & 72,1\% \\
+\bottomrule
+\end{tabular}
+\caption{Seleção de hiperparâmetro do k-NN.}
+\end{table}
+
+\textbf{Parâmetro escolhido: k = 5.} O valor $k=5$ equilibra sensibilidade ao ruído (valores muito baixos de $k$ overfitam) e suavização excessiva (valores altos de $k$ perdem detalhes locais), obtendo a melhor acurácia na validação.
+
+\subsubsection{Resultados no Conjunto de Teste}
+\begin{itemize}
+    \item Acurácia: 74,8\% \quad Precision: 60,5\% \quad Recall: 61,3\% \quad F1: 59,5\%
+\end{itemize}
+
+% ---
+\subsection{MLP (Multilayer Perceptron)}
+
+\subsubsection{Funcionamento}
+A MLP é uma rede neural artificial com camadas densamente conectadas. Cada neurônio aplica uma função de ativação não-linear (ReLU por padrão no scikit-learn) à soma ponderada de suas entradas. O aprendizado ocorre por retropropagação do erro, ajustando os pesos para minimizar a função de perda. É capaz de aprender representações complexas e não-lineares dos dados.
+
+\subsubsection{Topologia e Parâmetros Testados}
+Entrada: 9 neurônios (uma por posição do tabuleiro). Saída: 5 neurônios (uma por classe). Testamos três topologias de camadas ocultas:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Topologia (camadas ocultas)} & \textbf{Parâmetros} & \textbf{Acurácia (validação)} \\
+\midrule
+9 → 16 → 5 & (16,) & 76,2\% \\
+9 → 32 → 5 & (32,) & 80,3\% \\
+\textbf{9 → 32 → 16 → 5} & \textbf{(32, 16)} & \textbf{86,9\%} \\
+\bottomrule
+\end{tabular}
+\caption{Seleção de topologia da MLP.}
+\end{table}
+
+\textbf{Topologia final: 9 → 32 → 16 → 5 (duas camadas ocultas).} Demais parâmetros: \texttt{max\_iter=1000}, \texttt{random\_state=42}. A topologia com duas camadas ocultas permite maior capacidade de representação, capturando interações entre posições do tabuleiro que topologias menores não conseguem.
+
+\subsubsection{Resultados no Conjunto de Teste}
+\begin{itemize}
+    \item Acurácia: 77,2\% \quad Precision: 62,6\% \quad Recall: 63,3\% \quad F1: 62,7\%
+\end{itemize}
+
+% ---
+\subsection{Árvore de Decisão}
+
+\subsubsection{Funcionamento}
+A Árvore de Decisão constrói um modelo hierárquico de regras de classificação, selecionando em cada nó o atributo e limiar que melhor separam as classes (medido por impureza de Gini ou entropia de informação). A classificação de uma instância consiste em percorrer a árvore da raiz até uma folha, seguindo as condições dos nós.
+
+\subsubsection{Parâmetros Testados e Escolha}
+Testamos $\texttt{max\_depth} \in \{3, 5, 10, \texttt{None}\}$ e $\texttt{criterion} \in \{\textit{gini}, \textit{entropy}\}$ (8 combinações):
+
+\textbf{Parâmetros escolhidos: max\_depth = None, criterion = entropy.} Com profundidade ilimitada, a árvore pode aprender todas as regras do jogo sem restrição artificial. A entropia produziu melhor separação das classes neste problema, pois penaliza mais desequilíbrios entre classes do que o índice de Gini.
+
+\subsubsection{Resultados no Conjunto de Teste}
+\begin{itemize}
+    \item Acurácia: 61,0\% \quad Precision: 52,2\% \quad Recall: 50,0\% \quad F1: 50,8\%
+\end{itemize}
+
+% ---
+\subsection{Random Forest}
+
+\subsubsection{Funcionamento}
+O Random Forest é um método de \textit{ensemble} que constrói múltiplas árvores de decisão sobre amostras bootstrap do conjunto de treino (\textit{bagging}) e, em cada divisão, considera apenas um subconjunto aleatório de atributos. A predição final é por votação majoritária das árvores. Essa aleatoriedade reduz a variância e o overfitting típicos de uma única árvore, geralmente produzindo modelos mais robustos e generalizáveis.
+
+\subsubsection{Parâmetros Testados e Escolha}
+Testamos $\texttt{n\_estimators} \in \{100, 200\}$ e $\texttt{max\_depth} \in \{5, 10, \texttt{None}\}$ (6 combinações):
+
+\textbf{Parâmetros escolhidos: n\_estimators = 200, max\_depth = None.} Mais árvores (200 vs. 100) reduzem a variância sem risco de overfitting adicional no Random Forest. A profundidade ilimitada permite que cada árvore aprenda padrões complexos, e o ensemble controla a variância.
+
+\subsubsection{Resultados no Conjunto de Teste}
+\begin{itemize}
+    \item Acurácia: 82,9\% \quad Precision: 66,8\% \quad Recall: 68,0\% \quad F1: 66,8\%
+\end{itemize}
+
+% ---
+\subsection{SVM (Support Vector Machine)}
+
+\subsubsection{Funcionamento}
+A SVM busca o hiperplano de separação que maximiza a margem entre as classes no espaço de características. Para problemas não-linearmente separáveis, utiliza o \textit{kernel trick} para mapear os dados a um espaço de maior dimensão onde a separação linear é possível. O parâmetro $C$ controla o equilíbrio entre maximizar a margem e minimizar os erros de classificação: valores altos de $C$ produzem margens menores mas menos erros no treino, enquanto valores baixos de $C$ produzem margens maiores mas toleram mais erros. Para problemas multiclasse, usa-se a estratégia \textit{One-vs-Rest}.
+
+\subsubsection{Parâmetros Testados e Escolha}
+Testamos $\texttt{kernel} \in \{\textit{linear}, \textit{rbf}\}$ e $C \in \{0.1, 1, 10\}$ (6 combinações):
+
+\textbf{Parâmetros escolhidos: kernel = rbf, C = 10.} O kernel RBF (Radial Basis Function) captura relações não-lineares entre as posições do tabuleiro, superando o kernel linear neste problema. O valor $C=10$ permite uma margem mais agressiva, adequada dado que o dataset tem fronteiras de decisão complexas entre classes como \texttt{possibilidade\_fim\_jogo} e \texttt{tem\_jogo}.
+
+\subsubsection{Resultados no Conjunto de Teste}
+\begin{itemize}
+    \item Acurácia: 87,8\% \quad Precision: 70,7\% \quad Recall: 72,0\% \quad F1: 71,3\%
+\end{itemize}
+
+% =============================================================
+\section{Comparação dos Resultados}
+
+\subsection{Tabela Comparativa}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modelo} & \textbf{Acurácia} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-macro} \\
+\midrule
+\textbf{SVM (rbf, C=10)} & \textbf{87,8\%} & \textbf{70,7\%} & \textbf{72,0\%} & \textbf{71,3\%} \\
+Random Forest (200, None) & 82,9\% & 66,8\% & 68,0\% & 66,8\% \\
+MLP (32,16) & 77,2\% & 62,6\% & 63,3\% & 62,7\% \\
+k-NN (k=5) & 74,8\% & 60,5\% & 61,3\% & 59,5\% \\
+Árvore de Decisão & 61,0\% & 52,2\% & 50,0\% & 50,8\% \\
+\bottomrule
+\end{tabular}
+\caption{Métricas no conjunto de teste para cada algoritmo (médias macro).}
+\end{table}
+
+\subsection{Relatório Detalhado por Classe – SVM (melhor modelo)}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Classe} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Suporte} \\
+\midrule
+empate & 0,000 & 0,000 & 0,000 & 3 \\
+o\_vence & 0,882 & 1,000 & 0,938 & 30 \\
+possibilidade\_fim\_jogo & 0,821 & 0,767 & 0,793 & 30 \\
+tem\_jogo & 0,897 & 0,867 & 0,881 & 30 \\
+x\_vence & 0,935 & 0,967 & 0,951 & 30 \\
+\midrule
+\textbf{Média macro} & \textbf{0,707} & \textbf{0,720} & \textbf{0,713} & \textbf{123} \\
+\bottomrule
+\end{tabular}
+\caption{Classification report do SVM no conjunto de teste.}
+\end{table}
+
+\textbf{Nota sobre a classe \texttt{empate}:} Todos os modelos obtiveram recall=0 para \texttt{empate}, pois existem apenas 3 instâncias dessa classe no conjunto de teste (16 no total do dataset). Isso se deve a uma limitação intrínseca do espaço de estados do Jogo da Velha: é raro que um tabuleiro seja completamente preenchido sem que antes exista pelo menos uma \texttt{possibilidade\_fim\_jogo}. Essa limitação foi documentada e não compromete os demais resultados.
+
+\subsection{Gráfico Comparativo}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{output/comparacao_modelos.png}
+\caption{Comparação dos modelos por F1-score macro e Acurácia no conjunto de teste.}
+\end{figure}
+
+% =============================================================
+\section{Escolha do Melhor Modelo}
+
+\textbf{Melhor modelo: SVM com kernel RBF e C=10.}
+
+A escolha foi baseada principalmente no \textbf{F1-score macro} (71,3\%), métrica mais adequada que a acurácia simples para conjuntos com classes desbalanceadas (empate tem apenas 16 amostras). O SVM também obteve a maior acurácia (87,8\%), maior precision macro (70,7\%) e maior recall macro (72,0\%).
+
+\textbf{Justificativa:} O problema de classificação de estados do Jogo da Velha possui fronteiras de decisão complexas, especialmente entre \texttt{tem\_jogo} e \texttt{possibilidade\_fim\_jogo}. O kernel RBF transforma os dados para um espaço de maior dimensão onde essas fronteiras tornam-se linearmente separáveis, sendo adequado para este tipo de problema. O Random Forest ficou em segundo lugar, mas com F1 4,5 pontos percentuais abaixo do SVM.
+
+O modelo foi salvo em \texttt{output/melhor\_modelo.pkl} junto com o \texttt{LabelEncoder} usando \texttt{joblib}.
+
+% =============================================================
+\section{Front-End}
+
+\subsection{Descrição}
+
+O front-end foi implementado dentro do Jupyter Notebook usando a biblioteca \textbf{ipywidgets}, criando uma interface visual interativa com:
+
+\begin{itemize}
+    \item \textbf{Tabuleiro clicável} com 9 botões 90×90px coloridos (X em azul, O em vermelho);
+    \item \textbf{Painel de status} com cor dinâmica indicando o turno atual ou resultado final;
+    \item \textbf{Feedback da IA} a cada jogada, com a predição, o estado real e indicação de acerto/erro;
+    \item \textbf{Placar em tempo real} com contagem de predições, acertos, erros e acurácia;
+    \item \textbf{Botão Nova Partida} para reiniciar sem precisar reexecutar células;
+    \item \textbf{Log scrollável} com histórico de todas as predições da partida.
+\end{itemize}
+
+\subsection{Fluxo do Jogo}
+
+\begin{enumerate}
+    \item O humano (X) clica em uma célula vazia;
+    \item A IA classifica o estado e mostra a predição vs. realidade;
+    \item Se o estado real for final, o jogo encerra (independentemente do que a IA previu);
+    \item Se a IA previu estado final mas o jogo não acabou, o jogo continua e o erro é contabilizado;
+    \item A máquina (O) joga aleatoriamente em uma posição vazia;
+    \item A IA classifica novamente e o ciclo se repete.
+\end{enumerate}
+
+\subsection{Regras de Encerramento (conforme enunciado)}
+
+\begin{itemize}
+    \item \textbf{IA não detecta fim de jogo, mas jogo acabou:} encerra o jogo e contabiliza erro;
+    \item \textbf{IA detecta fim de jogo incorretamente:} continua o jogo e contabiliza erro;
+    \item \textbf{IA detecta corretamente o fim de jogo:} encerra o jogo e contabiliza acerto.
+    \item \textbf{IA detecta \texttt{possibilidade\_fim\_jogo}:} exibe aviso, mas continua se o jogo não acabou.
+\end{itemize}
+
+\subsection{Resultados durante a Interação}
+
+Os resultados de acertos, erros e acurácia da IA durante as partidas são salvos em \texttt{output/metricas\_frontend.csv} ao final de cada partida.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Partidas jogadas & 5 \\
+Total de predições & 29 \\
+Acertos & 24 \\
+Erros & 5 \\
+Acurácia da IA durante interação & \textbf{82,8\%} \\
+\bottomrule
+\end{tabular}
+\caption{Desempenho da IA (SVM) durante 5 partidas simuladas no front-end.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Estado real} & \textbf{Acertos} & \textbf{Total} \\
+\midrule
+tem\_jogo & 12 & 12 \\
+possibilidade\_fim\_jogo & 7 & 12 \\
+x\_vence & 5 & 5 \\
+\bottomrule
+\end{tabular}
+\caption{Acertos da IA por classe durante as interações no front-end.}
+\end{table}
+
+\textbf{Observação:} A principal fonte de erros foi a classe \texttt{possibilidade\_fim\_jogo} (5 erros em 12 casos), que é a fronteira mais difícil para o classificador — coerente com os resultados obtidos no conjunto de teste. As classes \texttt{tem\_jogo} e \texttt{x\_vence} foram classificadas com 100\% de acurácia durante a interação.
+
+% =============================================================
+\section{Ferramentas de IA Utilizadas}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{4cm}p{9cm}}
+\toprule
+\textbf{Ferramenta} & \textbf{Uso} \\
+\midrule
+scikit-learn & Implementação dos 5 algoritmos classificadores, pré-processamento (\texttt{LabelEncoder}), divisão do dataset (\texttt{train\_test\_split}) e cálculo de métricas \\
+pandas / numpy & Manipulação e análise do dataset \\
+matplotlib & Geração do gráfico comparativo de modelos \\
+joblib & Serialização e carregamento do melhor modelo \\
+ipywidgets & Interface gráfica interativa do front-end no Jupyter Notebook \\
+Claude (Anthropic) & Auxílio na estruturação do código, desenvolvimento do front-end com ipywidgets e estruturação do relatório \\
+\bottomrule
+\end{tabular}
+\caption{Ferramentas de IA utilizadas e seus respectivos usos.}
+\end{table}
+
+% =============================================================
+\section{Conclusão}
+
+\subsection{Dificuldades Encontradas}
+
+\begin{enumerate}
+    \item \textbf{Inadequação do dataset da UCI:} O dataset original não possuía as 5 classes exigidas nem estados intermediários. Foi necessário gerar um dataset sintético a partir das regras do jogo, o que exigiu a implementação de validadores de estado.
+
+    \item \textbf{Escassez da classe \texttt{empate}:} Existem apenas 16 estados de empate válidos no espaço completo do Jogo da Velha com as regras aplicadas. Essa escassez impactou negativamente o F1-score macro de todos os modelos para essa classe específica.
+
+    \item \textbf{Fronteira entre \texttt{tem\_jogo} e \texttt{possibilidade\_fim\_jogo}:} Essas duas classes são as mais difíceis de separar, pois dependem de uma análise combinatória das posições do tabuleiro que nem todos os algoritmos capturam igualmente bem.
+
+    \item \textbf{Integração do front-end no Jupyter:} A implementação de uma interface interativa com \texttt{ipywidgets} exigiu atenção ao gerenciamento de estado da partida e ao correto tratamento das regras de encerramento do jogo definidas pela professora.
+\end{enumerate}
+
+\subsection{Ganhos Obtidos}
+
+\begin{enumerate}
+    \item Compreensão prática de todo o ciclo de Machine Learning: coleta/geração de dados, pré-processamento, treinamento, avaliação e implantação.
+    \item Entendimento das diferenças entre algoritmos: o SVM demonstrou ser o mais eficaz para este problema de fronteiras não-lineares, enquanto a Árvore de Decisão, apesar de interpretável, teve o pior desempenho.
+    \item Experiência com a importância do balanceamento de classes e seus impactos nas métricas macro.
+    \item Desenvolvimento de um sistema funcional com interface interativa, demonstrando a aplicação prática de IA em um contexto lúdico.
+\end{enumerate}
+
+\end{document}
